@@ -1,0 +1,6 @@
+{
+  "name": "Luminary 2026",
+  "description": "Class of 2026 12th Grade Farewell Gala — Superlative Voting, Shared Memory Wall, and School Administration Portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

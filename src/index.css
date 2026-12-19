@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root,
+html[data-gala-theme="obsidian"] {
+  --gala-bg: #09090B;
+  --gala-surface: #131316;
+  --gala-surface-elevated: #1A1A20;
+  --gala-border: rgba(255, 255, 255, 0.11);
+  --gala-text: #F5F2EB;
+  --gala-muted: #A19E95;
+  --gala-accent: #D4A853;
+  --gala-accent-hover: #E5BE67;
+  --gala-accent-ink: #09090B;
+}
+
+html[data-gala-theme="burgundy"] {
+  --gala-bg: #12070C;
+  --gala-surface: #1D0D15;
+  --gala-surface-elevated: #27131D;
+  --gala-border: rgba(255, 224, 189, 0.14);
+  --gala-text: #FBF6EE;
+  --gala-muted: #C2A8B0;
+  --gala-accent: #E2B35E;
+  --gala-accent-hover: #F0C678;
+  --gala-accent-ink: #12070C;
+}
+
+html[data-gala-theme="midnight"] {
+  --gala-bg: #090814;
+  --gala-surface: #131124;
+  --gala-surface-elevated: #1B1831;
+  --gala-border: rgba(216, 210, 255, 0.13);
+  --gala-text: #F5F3FB;
+  --gala-muted: #A9A4C4;
+  --gala-accent: #DFB562;
+  --gala-accent-hover: #ECC87E;
+  --gala-accent-ink: #090814;
+}
+
+html[data-gala-theme="emerald"] {
+  --gala-bg: #06110E;
+  --gala-surface: #0D1E19;
+  --gala-surface-elevated: #142A23;
+  --gala-border: rgba(211, 240, 228, 0.13);
+  --gala-text: #F3F8F5;
+  --gala-muted: #9CB8AE;
+  --gala-accent: #D7AE5E;
+  --gala-accent-hover: #E7C178;
+  --gala-accent-ink: #06110E;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--gala-bg);
+    color: var(--gala-text);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--gala-bg);
+    color: var(--gala-text);
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes sealDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-seal {
+  animation: sealDrop 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

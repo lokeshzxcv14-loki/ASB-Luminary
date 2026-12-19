@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global configuration, phase state, and ceremony schedule for Luminary 2026.",
+      "type": "object",
+      "properties": {
+        "eventTitle": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subtitle": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "eventDate": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "venue": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "dressCode": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "launchScreenMessage": { "type": "string", "minLength": 2, "maxLength": 260 },
+        "phase": { "type": "integer" },
+        "ceremonyDateIso": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "roundClosesIso": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "announcement": { "type": "string", "maxLength": 240 },
+        "maintenanceMode": { "type": "boolean" },
+        "votingOpen": { "type": "boolean" },
+        "showLiveResults": { "type": "boolean" },
+        "memoriesOpen": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "eventTitle",
+        "subtitle",
+        "eventDate",
+        "venue",
+        "dressCode",
+        "launchScreenMessage",
+        "phase",
+        "ceremonyDateIso",
+        "roundClosesIso",
+        "announcement",
+        "maintenanceMode",
+        "votingOpen",
+        "showLiveResults",
+        "memoriesOpen",
+        "updatedAt"
+      ]
+    },
+    "Candidate": {
+      "title": "Candidate",
+      "description": "12th-grade Luminary Award candidate across Male and Female divisions.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "division": { "type": "string", "enum": ["male", "female"] },
+        "tagline": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "bio": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "club": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "approved": { "type": "boolean" },
+        "isFinalist": { "type": "boolean" },
+        "isWinner": { "type": "boolean" },
+        "studentVotesR1": { "type": "integer" },
+        "teacherVotesR1": { "type": "integer" },
+        "studentVotesFinal": { "type": "integer" },
+        "teacherVotesFinal": { "type": "integer" },
+        "lastBallotId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "section",
+        "division",
+        "tagline",
+        "bio",
+        "club",
+        "approved",
+        "isFinalist",
+        "isWinner",
+        "studentVotesR1",
+        "teacherVotesR1",
+        "studentVotesFinal",
+        "teacherVotesFinal",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LuminaryBallot": {
+      "title": "LuminaryBallot",
+      "description": "Atomic two-division ballot receipt for Round 1 or Final Luminary voting.",
+      "type": "object",
+      "properties": {
+        "round": { "type": "integer" },
+        "voterGroup": { "type": "string", "enum": ["student", "teacher"] },
+        "maleCandidateId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "femaleCandidateId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "voterToken": { "type": "string", "minLength": 12, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hourOfDay": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "round",
+        "voterGroup",
+        "maleCandidateId",
+        "femaleCandidateId",
+        "voterToken",
+        "hourOfDay",
+        "createdAt"
+      ]
+    },
+    "VotingCategory": {
+      "title": "VotingCategory",
+      "description": "Fun award category for Class of 2026.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "order": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "order", "isActive", "createdAt", "updatedAt"]
+    },
+    "Nominee": {
+      "title": "Nominee",
+      "description": "A 12th-grade nominee in a fun award category.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "tagline": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "voteCount": { "type": "integer" },
+        "lastBallotId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "name", "section", "tagline", "voteCount", "createdAt", "updatedAt"]
+    },
+    "Ballot": {
+      "title": "Ballot",
+      "description": "Single-vote ballot receipt for fun awards.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nomineeId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "voterToken": { "type": "string", "minLength": 12, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "nomineeId", "voterToken", "createdAt"]
+    },
+    "StudyDestination": {
+      "title": "StudyDestination",
+      "description": "Aggregate study destination country counts for Class of 2026.",
+      "type": "object",
+      "properties": {
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 4 },
+        "countryName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "studentCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["countryCode", "countryName", "studentCount", "updatedAt"]
+    },
+    "MemoryPost": {
+      "title": "MemoryPost",
+      "description": "A farewell memory submitted by a 12th-grade student or faculty member.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "section": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "category": {
+          "type": "string",
+          "enum": ["Courtyard & Breaks", "Stage & Festivals", "Classroom Chronicles", "Athletics & Trips", "Senior Year"]
+        },
+        "title": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "story": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "quote": { "type": "string", "maxLength": 180 },
+        "photoKey": {
+          "type": "string",
+          "enum": ["courtyard", "auditorium", "classroom", "athletics", "gala", "none"]
+        },
+        "approved": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "heartsCount": { "type": "integer" },
+        "reportCount": { "type": "integer" },
+        "reportReason": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorName",
+        "section",
+        "category",
+        "title",
+        "story",
+        "quote",
+        "photoKey",
+        "approved",
+        "featured",
+        "heartsCount",
+        "reportCount",
+        "reportReason",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "SiteConfig" },
+      "description": "Global event settings, phase state, and schedule."
+    },
+    "/candidates/{candidateId}": {
+      "schema": { "$ref": "Candidate" },
+      "description": "Luminary Award senior candidates across Male and Female divisions."
+    },
+    "/luminary_ballots/{ballotId}": {
+      "schema": { "$ref": "LuminaryBallot" },
+      "description": "Atomic two-division ballot receipts keyed as r{round}_{voterToken}."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "VotingCategory" },
+      "description": "Fun award categories."
+    },
+    "/nominees/{nomineeId}": {
+      "schema": { "$ref": "Nominee" },
+      "description": "Fun award nominees."
+    },
+    "/ballots/{ballotId}": {
+      "schema": { "$ref": "Ballot" },
+      "description": "Fun award ballot receipts."
+    },
+    "/study_destinations/{destId}": {
+      "schema": { "$ref": "StudyDestination" },
+      "description": "Class of 2026 aggregate study destination counts."
+    },
+    "/memories/{memoryId}": {
+      "schema": { "$ref": "MemoryPost" },
+      "description": "Class of 2026 farewell memory wall entries with report moderation."
+    }
+  }
+}

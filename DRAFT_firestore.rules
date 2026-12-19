@@ -1,0 +1,294 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidCandidate(data) {
+      return data.keys().hasAll([
+          'name', 'section', 'division', 'tagline', 'bio', 'club',
+          'approved', 'isFinalist', 'isWinner',
+          'studentVotesR1', 'teacherVotesR1', 'studentVotesFinal', 'teacherVotesFinal',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'section', 'division', 'tagline', 'bio', 'club',
+          'approved', 'isFinalist', 'isWinner',
+          'studentVotesR1', 'teacherVotesR1', 'studentVotesFinal', 'teacherVotesFinal',
+          'lastBallotId', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.section is string && data.section.size() >= 1 && data.section.size() <= 40
+        && data.division in ['male', 'female']
+        && data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 180
+        && data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 800
+        && data.club is string && data.club.size() >= 2 && data.club.size() <= 60
+        && data.approved is bool
+        && data.isFinalist is bool
+        && data.isWinner is bool
+        && data.studentVotesR1 is int && data.studentVotesR1 >= 0 && data.studentVotesR1 <= 100000
+        && data.teacherVotesR1 is int && data.teacherVotesR1 >= 0 && data.teacherVotesR1 <= 100000
+        && data.studentVotesFinal is int && data.studentVotesFinal >= 0 && data.studentVotesFinal <= 100000
+        && data.teacherVotesFinal is int && data.teacherVotesFinal >= 0 && data.teacherVotesFinal <= 100000
+        && (!('lastBallotId' in data) || isValidId(data.lastBallotId))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLuminaryBallot(data) {
+      return data.keys().hasAll([
+          'round', 'voterGroup', 'maleCandidateId', 'femaleCandidateId',
+          'voterToken', 'hourOfDay', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'round', 'voterGroup', 'maleCandidateId', 'femaleCandidateId',
+          'voterToken', 'hourOfDay', 'createdAt'
+        ])
+        && data.round in [1, 2]
+        && data.voterGroup in ['student', 'teacher']
+        && isValidId(data.maleCandidateId)
+        && isValidId(data.femaleCandidateId)
+        && data.maleCandidateId != data.femaleCandidateId
+        && data.voterToken is string && data.voterToken.size() >= 12 && data.voterToken.size() <= 64
+        && data.voterToken.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.hourOfDay is int && data.hourOfDay >= 0 && data.hourOfDay <= 23
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNominee(data) {
+      return data.keys().hasAll(['categoryId', 'name', 'section', 'tagline', 'voteCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['categoryId', 'name', 'section', 'tagline', 'voteCount', 'lastBallotId', 'createdAt', 'updatedAt'])
+        && isValidId(data.categoryId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.section is string && data.section.size() >= 1 && data.section.size() <= 40
+        && data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 180
+        && data.voteCount is int && data.voteCount >= 0 && data.voteCount <= 100000
+        && (!('lastBallotId' in data) || isValidId(data.lastBallotId))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBallot(data) {
+      return data.keys().hasAll(['categoryId', 'nomineeId', 'voterToken', 'createdAt'])
+        && data.keys().hasOnly(['categoryId', 'nomineeId', 'voterToken', 'createdAt'])
+        && isValidId(data.categoryId)
+        && isValidId(data.nomineeId)
+        && data.voterToken is string && data.voterToken.size() >= 12 && data.voterToken.size() <= 64
+        && data.voterToken.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudyDestination(data) {
+      return data.keys().hasAll(['countryCode', 'countryName', 'studentCount', 'updatedAt'])
+        && data.keys().hasOnly(['countryCode', 'countryName', 'studentCount', 'updatedAt'])
+        && data.countryCode is string && data.countryCode.size() >= 2 && data.countryCode.size() <= 4
+        && data.countryName is string && data.countryName.size() >= 2 && data.countryName.size() <= 60
+        && data.studentCount is int && data.studentCount >= 0 && data.studentCount <= 10000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemory(data) {
+      return data.keys().hasAll([
+          'authorName', 'section', 'category', 'title', 'story',
+          'quote', 'photoKey', 'approved', 'featured', 'heartsCount',
+          'reportCount', 'reportReason', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'authorName', 'section', 'category', 'title', 'story',
+          'quote', 'photoKey', 'approved', 'featured', 'heartsCount',
+          'reportCount', 'reportReason', 'createdAt'
+        ])
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 60
+        && data.section is string && data.section.size() >= 1 && data.section.size() <= 40
+        && data.category in [
+          'Courtyard & Breaks',
+          'Stage & Festivals',
+          'Classroom Chronicles',
+          'Athletics & Trips',
+          'Senior Year'
+        ]
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 100
+        && data.story is string && data.story.size() >= 10 && data.story.size() <= 600
+        && data.quote is string && data.quote.size() <= 180
+        && data.photoKey in ['courtyard', 'auditorium', 'classroom', 'athletics', 'gala', 'none']
+        && data.approved is bool
+        && data.featured is bool
+        && data.heartsCount is int && data.heartsCount >= 0 && data.heartsCount <= 100000
+        && data.reportCount is int && data.reportCount >= 0 && data.reportCount <= 1000
+        && data.reportReason is string && data.reportReason.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Event configuration (read-only from clients; no admin portal)
+    match /site_config/{configId} {
+      allow get: if isValidId(configId);
+      allow list, create, update, delete: if false;
+    }
+
+    // Removed admin collections permanently locked
+    match /admin_bootstrap/{lockId} {
+      allow read, write: if false;
+    }
+
+    match /admin_roster/{emailId} {
+      allow read, write: if false;
+    }
+
+    // Luminary Candidates (Male & Female divisions)
+    match /candidates/{candidateId} {
+      allow get: if isValidId(candidateId) && existing().approved == true;
+      allow list: if resource.data.approved == true;
+      allow create, delete: if false;
+      allow update: if isValidId(candidateId) && isValidCandidate(incoming())
+        && existing().approved == true
+        && incoming().createdAt == existing().createdAt
+        && incoming().division == existing().division
+        && incoming().updatedAt == request.time
+        && ('lastBallotId' in incoming())
+        && get(/databases/$(database)/documents/site_config/luminary_2026).data.votingOpen == true
+        && !exists(/databases/$(database)/documents/luminary_ballots/$(incoming().lastBallotId))
+        && (
+          getAfter(/databases/$(database)/documents/luminary_ballots/$(incoming().lastBallotId)).data.maleCandidateId == candidateId ||
+          getAfter(/databases/$(database)/documents/luminary_ballots/$(incoming().lastBallotId)).data.femaleCandidateId == candidateId
+        )
+        && (
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['studentVotesR1', 'lastBallotId', 'updatedAt'])
+            && incoming().studentVotesR1 == existing().studentVotesR1 + 1
+          ) || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['teacherVotesR1', 'lastBallotId', 'updatedAt'])
+            && incoming().teacherVotesR1 == existing().teacherVotesR1 + 1
+          ) || (
+            existing().isFinalist == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['studentVotesFinal', 'lastBallotId', 'updatedAt'])
+            && incoming().studentVotesFinal == existing().studentVotesFinal + 1
+          ) || (
+            existing().isFinalist == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['teacherVotesFinal', 'lastBallotId', 'updatedAt'])
+            && incoming().teacherVotesFinal == existing().teacherVotesFinal + 1
+          )
+        );
+    }
+
+    // Luminary Two-Division Ballots
+    match /luminary_ballots/{ballotId} {
+      allow get: if isValidId(ballotId);
+      allow list, update, delete: if false;
+      allow create: if isValidId(ballotId) && isValidLuminaryBallot(incoming())
+        && ballotId == 'r' + string(incoming().round) + '_' + incoming().voterToken
+        && incoming().createdAt == request.time
+        && !exists(/databases/$(database)/documents/luminary_ballots/$(ballotId))
+        && exists(/databases/$(database)/documents/candidates/$(incoming().maleCandidateId))
+        && exists(/databases/$(database)/documents/candidates/$(incoming().femaleCandidateId))
+        && get(/databases/$(database)/documents/candidates/$(incoming().maleCandidateId)).data.division == 'male'
+        && get(/databases/$(database)/documents/candidates/$(incoming().femaleCandidateId)).data.division == 'female'
+        && get(/databases/$(database)/documents/site_config/luminary_2026).data.votingOpen == true;
+    }
+
+    // Fun Award Categories (read-only)
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && existing().isActive == true;
+      allow list: if resource.data.isActive == true;
+      allow create, update, delete: if false;
+    }
+
+    // Fun Award Nominees
+    match /nominees/{nomineeId} {
+      allow get: if isValidId(nomineeId);
+      allow list: if resource.data.voteCount >= 0;
+      allow create, delete: if false;
+      allow update: if isValidId(nomineeId) && isValidNominee(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['voteCount', 'lastBallotId', 'updatedAt'])
+        && ('lastBallotId' in incoming())
+        && incoming().voteCount == existing().voteCount + 1
+        && incoming().createdAt == existing().createdAt
+        && incoming().categoryId == existing().categoryId
+        && incoming().updatedAt == request.time
+        && get(/databases/$(database)/documents/site_config/luminary_2026).data.votingOpen == true
+        && !exists(/databases/$(database)/documents/ballots/$(incoming().lastBallotId))
+        && getAfter(/databases/$(database)/documents/ballots/$(incoming().lastBallotId)).data.nomineeId == nomineeId
+        && getAfter(/databases/$(database)/documents/ballots/$(incoming().lastBallotId)).data.categoryId == existing().categoryId;
+    }
+
+    // Fun Award Ballots
+    match /ballots/{ballotId} {
+      allow get: if isValidId(ballotId);
+      allow list, update, delete: if false;
+      allow create: if isValidId(ballotId) && isValidBallot(incoming())
+        && ballotId == incoming().categoryId + '_' + incoming().voterToken
+        && incoming().createdAt == request.time
+        && !exists(/databases/$(database)/documents/ballots/$(ballotId))
+        && exists(/databases/$(database)/documents/categories/$(incoming().categoryId))
+        && exists(/databases/$(database)/documents/nominees/$(incoming().nomineeId))
+        && get(/databases/$(database)/documents/categories/$(incoming().categoryId)).data.isActive == true
+        && get(/databases/$(database)/documents/nominees/$(incoming().nomineeId)).data.categoryId == incoming().categoryId
+        && get(/databases/$(database)/documents/site_config/luminary_2026).data.votingOpen == true;
+    }
+
+    // Study Destinations Map
+    match /study_destinations/{destId} {
+      allow get: if isValidId(destId);
+      allow list: if resource.data.studentCount >= 0;
+      allow create: if isValidId(destId) && isValidStudyDestination(incoming())
+        && incoming().studentCount == 1
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(destId) && isValidStudyDestination(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['studentCount', 'updatedAt'])
+        && incoming().studentCount == existing().studentCount + 1
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Memories Wall
+    match /memories/{memoryId} {
+      allow get: if isValidId(memoryId) && existing().approved == true;
+      allow list: if resource.data.approved == true;
+      allow create: if isValidId(memoryId) && isValidMemory(incoming())
+        && incoming().createdAt == request.time
+        && incoming().heartsCount == 0
+        && incoming().reportCount == 0
+        && incoming().reportReason == ''
+        && incoming().featured == false
+        && incoming().approved == true
+        && (
+          !exists(/databases/$(database)/documents/site_config/luminary_2026) ||
+          get(/databases/$(database)/documents/site_config/luminary_2026).data.memoriesOpen == true
+        );
+      allow update: if isValidId(memoryId) && isValidMemory(incoming()) && (
+        (
+          existing().approved == true
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['heartsCount'])
+          && incoming().heartsCount == existing().heartsCount + 1
+        ) || (
+          existing().approved == true
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['reportCount', 'reportReason'])
+          && incoming().reportCount == existing().reportCount + 1
+          && incoming().reportReason.size() >= 3
+        )
+      );
+      allow delete: if false;
+    }
+  }
+}
